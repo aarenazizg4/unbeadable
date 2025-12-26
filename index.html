@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f5f7fb;
+}
+
+header {
+  background: #7c3aed;
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+.price {
+  color: #7c3aed;
+  font-weight: bold;
+}
+
+button {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #6d28d9;
+}
+
+#cart, #admin {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 40px;
+}
+</style>
+
+<header>
+  <h1>Unbeadable</h1>
+  <p>Handmade Rubber Band Bracelets</p>
+</header>
+
+<div class="container">
+
+<h2>Shop</h2>
+<div class="grid">
+  <div class="card"><h3>Normal Bracelet</h3><div class="price">$0.75</div><button onclick="add('Normal Bracelet',0.75)">Add</button></div>
+  <div class="card"><h3>Triple Normal</h3><div class="price">$0.95</div><button onclick="add('Triple Normal',0.95)">Add</button></div>
+  <div class="card"><h3>Fishtail</h3><div class="price">$0.85</div><button onclick="add('Fishtail',0.85)">Add</button></div>
+  <div class="card"><h3>Inverted Fishtail</h3><div class="price">$0.95</div><button onclick="add('Inverted Fishtail',0.95)">Add</button></div>
+  <div class="card"><h3>Starburst</h3><div class="price">$1.00</div><button onclick="add('Starburst',1.00)">Add</button></div>
+  <div class="card"><h3>Hive</h3><div class="price">$1.50</div><button onclick="add('Hive',1.50)">Add</button></div>
+  <div class="card"><h3>Dragon Scale</h3><div class="price">$1.75</div><button onclick="add('Dragon Scale',1.75)">Add</button></div>
+  <div class="card"><h3>Ladder</h3><div class="price">$1.85</div><button onclick="add('Ladder',1.85)">Add</button></div>
+  <div class="card"><h3>Flower Power</h3><div class="price">$1.00</div><button onclick="add('Flower Power',1.00)">Add</button></div>
+  <div class="card"><h3>Tropico</h3><div class="price">$1.00</div><button onclick="add('Tropico',1.00)">Add</button></div>
+  <div class="card"><h3>Rubber Bead</h3><div class="price">$0.85</div><button onclick="add('Rubber Bead',0.85)">Add</button></div>
+  <div class="card"><h3>Taffy Twist</h3><div class="price">$1.00</div><button onclick="add('Taffy Twist',1.00)">Add</button></div>
+</div>
+
+<div id="cart">
+  <h2>Cart</h2>
+  <div id="items"></div>
+  <p><strong>Total:</strong> $<span id="total">0.00</span></p>
+  <input id="name" placeholder="Your name">
+  <button onclick="checkout()">Place Order</button>
+</div>
+
+<div id="admin">
+  <h2>Admin Panel</h2>
+  <input id="adminPass" type="password" placeholder="Admin password">
+  <button onclick="adminLogin()">Login</button>
+  <div id="orders"></div>
+</div>
+
+</div>
+
+<script>
+const ADMIN_PASSWORD = "unbeadable123"; // change this
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+function add(name, price) {
+  cart.push({name, price});
+  save();
+}
+
+function save() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+  render();
+}
+
+function render() {
+  let items = document.getElementById("items");
+  let total = 0;
+  items.innerHTML = "";
+  cart.forEach(i => {
+    items.innerHTML += `<div>${i.name} - $${i.price.toFixed(2)}</div>`;
+    total += i.price;
+  });
+  document.getElementById("total").innerText = total.toFixed(2);
+}
+
+function checkout() {
+  const name = document.getElementById("name").value;
+  if (!name || cart.length === 0) return alert("Missing info");
+  orders.push({name, cart, time:new Date().toLocaleString()});
+  localStorage.setItem("orders", JSON.stringify(orders));
+  cart = [];
+  save();
+  alert("Order placed!");
+}
+
+function adminLogin() {
+  if (adminPass.value !== ADMIN_PASSWORD) return alert("Wrong password");
+  let o = document.getElementById("orders");
+  o.innerHTML = "<h3>Orders</h3>";
+  orders.forEach(ord => {
+    o.innerHTML += `<p><strong>${ord.name}</strong> (${ord.time})<br>${ord.cart.map(i=>i.name).join(", ")}</p>`;
+  });
+}
+
+render();
+</script>
+    
+  </body>
+  
+</html>
